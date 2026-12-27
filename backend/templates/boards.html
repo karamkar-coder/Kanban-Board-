@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My boards</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <h1>My boards</h1>
+
+    <div class="board">
+        {{range .Boards}}
+        <div class="column">
+            <h2><a href="/boards/{{.ID}}">{{.Title}}</a></h2>
+
+            <details>
+                <summary>Edit board</summary>
+                <form method="post" action="/boards/{{.ID}}/rename">
+                    <input name="title" value="{{.Title}}" required>
+                    <input type="hidden" name="position" value="{{.Position}}">
+                    <button>Rename</button>
+                </form>
+                <form method="post" action="/boards/{{.ID}}/delete">
+                    <button class="delete">Delete board</button>
+                </form>
+            </details>
+        </div>
+        {{end}}
+
+        <form class="column" method="post" action="/boards">
+            <h2>New board</h2>
+            <input name="title" placeholder="Board title" required>
+            <input type="hidden" name="position" value="{{len .Boards}}">
+            <button>Add board</button>
+        </form>
+    </div>
+</body>
+</html>

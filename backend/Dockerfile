@@ -1,8 +1,14 @@
-FROM golang:1.27-alpine
-WORKDIR /app
+FROM golang:1.27-alpine AS build
+WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN go build -o /usr/local/bin/server .
+RUN CGO_ENABLED=0 go build -o /server .
+
+FROM alpine:3.22
+WORKDIR /app
+COPY --from=build /server ./server
+COPY templates ./templates
+COPY static ./static
 EXPOSE 8080
-CMD ["server"]
+CMD ["./server"]

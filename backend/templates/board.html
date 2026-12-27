@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{.Board.Title}}</title>
+    <link rel="stylesheet" href="../static/style.css">
+</head>
+<body>
+    <p><a href="/">All boards</a></p>
+    <h1>{{.Board.Title}}</h1>
+
+    <div class="board">
+        {{range .Columns}}
+        <div class="column">
+            <h2>{{.Title}}</h2>
+
+            <details>
+                <summary>Edit column</summary>
+                <form method="post" action="/columns/{{.ID}}/rename">
+                    <input name="title" value="{{.Title}}" required>
+                    <input type="hidden" name="board_id" value="{{.BoardID}}">
+                    <input type="hidden" name="position" value="{{.Position}}">
+                    <button>Rename</button>
+                </form>
+                <form method="post" action="/columns/{{.ID}}/move">
+                    <label>Place (0 is first)
+                        <input type="number" name="position" min="0" value="{{.Position}}">
+                    </label>
+                    <input type="hidden" name="board_id" value="{{.BoardID}}">
+                    <button>Move</button>
+                </form>
+                <form method="post" action="/columns/{{.ID}}/delete">
+                    <input type="hidden" name="board_id" value="{{.BoardID}}">
+                    <button class="delete">Delete column</button>
+                </form>
+            </details>
+
+            {{range .Cards}}
+            {{$card := .}}
+            <div class="card">
+                <h3>{{.Title}}</h3>
+                <p>{{.Description}}</p>
+
+                <details>
+                    <summary>Edit card</summary>
+                    <form method="post" action="/cards/{{.ID}}/update">
+                        <input name="title" value="{{.Title}}" required>
+                        <textarea name="description">{{.Description}}</textarea>
+                        <input type="hidden" name="board_id" value="{{$.Board.ID}}">
+                        <button>Save</button>
+                    </form>
+                    <form method="post" action="/cards/{{.ID}}/move">
+                        <label>Column
+                            <select name="column_id">
+                                {{range $.Columns}}
+                                <option value="{{.ID}}" {{if eq .ID $card.ColumnID}}selected{{end}}>{{.Title}}</option>
+                                {{end}}
+                            </select>
+                        </label>
+                        <label>Place (0 is first)
+                            <input type="number" name="position" min="0" value="{{.Position}}">
+                        </label>
+                        <input type="hidden" name="board_id" value="{{$.Board.ID}}">
+                        <button>Move</button>
+                    </form>
+                    <form method="post" action="/cards/{{.ID}}/delete">
+                        <input type="hidden" name="board_id" value="{{$.Board.ID}}">
+                        <button class="delete">Delete card</button>
+                    </form>
+                </details>
+            </div>
+            {{end}}
+
+            <form method="post" action="/cards">
+                <input name="title" placeholder="Card title" required>
+                <textarea name="description" placeholder="Description"></textarea>
+                <input type="hidden" name="board_id" value="{{.BoardID}}">
+                <input type="hidden" name="column_id" value="{{.ID}}">
+                <input type="hidden" name="position" value="{{len .Cards}}">
+                <button>Add card</button>
+            </form>
+        </div>
+        {{end}}
+
+        <form class="column" method="post" action="/columns">
+            <h2>New column</h2>
+            <input name="title" placeholder="Column title" required>
+            <input type="hidden" name="board_id" value="{{.Board.ID}}">
+            <input type="hidden" name="position" value="{{len .Columns}}">
+            <button>Add column</button>
+        </form>
+    </div>
+</body>
+</html>

@@ -9,7 +9,7 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
     depends_on:
-      - web
+      - backend
 
   db:
     image: postgres:17-alpine
@@ -28,8 +28,6 @@ services:
       retries: 10
 
   backend:
-    # remove when go code is in backend
-    profiles: ["backend"]
     build: ./backend
     environment:
       DATABASE_URL: postgres://kanban:kanban@db:5432/kanban
